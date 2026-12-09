@@ -965,6 +965,9 @@ header .hdr-split .hdr-save{font-size:15px;line-height:16px;padding-left:12px;pa
 .conc .rpt-v .good{color:var(--success);}
 .conc-warn{margin-top:2px;padding-top:8px;border-top:1px solid var(--border);}
 .conc-warn:empty{display:none;}
+.conc-flow{font-size:10.5px;line-height:1.55;color:var(--sub);margin:-2px 0 6px;}
+.conc-flow:empty{display:none;}
+.conc-flow b{color:var(--text);font-weight:600;}
 .conc-hint{font-size:11.5px;color:var(--sub);line-height:1.6;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;}
 .conc-hint button{font-family:inherit;font-size:11.5px;font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;}
 .conc-hint button:hover{background:var(--accent);color:#fff;}
@@ -1655,7 +1658,7 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
   <!-- 版本號＋📚 知識庫同一個框：左半顯示版本號、右半進知識庫（知識庫不是計算模式，是另一區）；手機標題和版本號藏起來，只留知識庫 -->
   <div class="hdr-vk">
     <div class="hdr-mwrap ver-wrap">
-      <span class="ver-btn static" title="v5.3 Paranal"><span class="ver-pill">v5.3</span></span>
+      <span class="ver-btn static" title="v5.4 Paranal"><span class="ver-pill">v5.4</span></span>
     </div>
     <button data-nav="kb" id="tab-kb" onclick="setNav('kb')" title="部門知識庫（2D＋3D 案例）；在知識庫裡再按一次回到計算畫面"><span aria-hidden="true">📚</span><span class="kb-t">知識庫</span></button>
   </div>
@@ -1752,7 +1755,11 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
 </div>
   <div class="ab-pane" id="ab-p-log">
     <div class="cl-ver cur">
-      <div class="cl-hd"><span class="cl-v">v5.3 Paranal　正式上線</span><span class="cl-tag">目前這版</span><span class="cl-date">2026-11-02</span></div>
+      <div class="cl-hd"><span class="cl-v">v5.4 Paranal</span><span class="cl-tag">目前這版</span><span class="cl-date">2026-12-09</span></div>
+      <ul><li>📏 <b>線掃可選「巡邊」</b>：只檢四周邊帶，兩台相機先掃上下長邊、轉 90° 再掃左右短邊，節拍照這個流程算</li><li><b>線掃多連片</b>：一次放好幾片（例如 3in1 載盤），片與片的間隔也算進掃描距離</li><li>幫我選型可以「整面、巡邊兩者都比」；示意圖畫出邊帶與掃描順序，歷史紀錄卡片也標出巡邊／連片</li><li>🎬 <b>巡邊、多連片有立體動畫</b>：看得到相機掃長邊、轉 90° 再逐片掃短邊；多連片整面會示範一次掃過再依片切開</li></ul>
+    </div>
+    <div class="cl-ver">
+      <div class="cl-hd"><span class="cl-v">v5.3 Paranal　正式上線</span><span class="cl-date">2026-11-02</span></div>
       <div class="cl-nm">代號 Paranal：4 座望遠鏡可以合起來當一座用 —— 把大家的經驗合起來</div>
       <ul><li>🚀 <b>v5 系列結束 Beta，正式上線</b></li><li><b>v4.5 Gaia 已從網站移除並封存</b>：評估紀錄、雲端資料都還在，v5 直接讀得到</li><li>本次也包含 v5.3 的介面改善：顏色更好讀、小字放大、按鈕更好點（見下方）</li></ul>
       <div class="cl-sub">v5.3 Paranal（10/31）</div>
@@ -1998,8 +2005,26 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
     </svg>① 要檢什麼
   </div>
   <div class="card" id="need-scan">
-    <div class="row"><label>樣品寬度</label><input type="number" id="p-sw" value="920" step="1" oninput="calc()"><span class="unit">mm</span></div>
-    <div class="row"><label>樣品高度</label><input type="number" id="p-sh" value="730" step="1" oninput="calc()"><span class="unit">mm</span></div>
+    <div class="row">
+      <label>檢測範圍</label>
+      <div class="seg" id="scan-cover-seg">
+        <button class="on" onclick="setCover('full')" title="整片都要掃">整面</button>
+        <button onclick="setCover('edge')" title="只檢四周邊緣一圈（左右兩台相機，掃完長邊轉向再掃短邊）">巡邊</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>產品組成</label>
+      <div class="seg" id="scan-multi-seg">
+        <button class="on" onclick="setMulti(false)">單片</button>
+        <button onclick="setMulti(true)" title="一個載盤放多片，沿寬度排成一列，一起掃">多連片</button>
+      </div>
+    </div>
+    <div class="row"><label id="lb-sw">樣品寬度</label><input type="number" id="p-sw" value="920" step="1" oninput="calc()"><span class="unit">mm</span></div>
+    <div class="row"><label id="lb-sh">樣品高度</label><input type="number" id="p-sh" value="730" step="1" oninput="calc()"><span class="unit">mm</span></div>
+    <div class="row" id="row-pn" style="display:none"><label>片數</label><input type="number" id="p-pn" value="3" step="1" min="1" oninput="calc()" title="一個載盤上有幾片，沿寬度排成一列"><span class="unit">片</span></div>
+    <div class="row" id="row-pg" style="display:none"><label>片間隔</label><input type="number" id="p-pg" value="20" step="1" min="0" oninput="calc()" title="相鄰兩片之間的空隙"><span class="unit">mm</span></div>
+    <div class="row" id="row-eb" style="display:none"><label>邊帶寬度</label><input type="number" id="p-eb" value="10" step="1" min="0" oninput="calc()" title="從產品外緣往內要檢的寬度"><span class="unit">mm</span></div>
+    <div class="row" id="row-et" style="display:none"><label>放置公差 ±</label><input type="number" id="p-et" value="5" step="0.5" min="0" oninput="calc()" title="產品放上載盤的位置誤差；相機視野要多留這麼多才不會漏看邊"><span class="unit">mm</span></div>
     <div class="row"><label>最小缺陷尺寸</label><input type="number" id="rpt-target-def" value="" placeholder="選填" step="1" min="0" oninput="onDefInput('scan')" title="要抓出的最小缺陷大小；檢測精度至少要是它的 1/4（缺陷至少佔 4 個像素）"><span class="unit">µm</span></div>
     <div class="row"><label>目標檢測精度</label><input type="number" id="rpt-target-res" value="" placeholder="未填" step="0.1" min="0" oninput="saveRptMeta();linkMagToTarget();calc()" title="每個像素對應到樣品上的大小；填了會自動帶入倍率/工作距離"><span class="unit">µm/px</span></div>
     <div class="row"><label>目標 TT</label><input type="number" id="rpt-target-tt" value="" placeholder="不限" step="1" min="0" oninput="saveRptMeta();calc()"><span class="unit">s</span></div>
@@ -2137,7 +2162,7 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
   </div>
   <div id="sec-scan">
   <div class="card">
-    <div class="row">
+    <div class="row" id="row-sdir">
       <label>掃描方向</label>
       <div class="seg" id="scan-dir-seg">
         <button class="on" onclick="setScanDir(true)">沿寬度</button>
@@ -2151,9 +2176,11 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
         <button onclick="setScanMode('round')">來回</button>
       </div>
     </div>
-    <div class="row"><label>每排相機數量</label><input type="number" id="p-nc" value="5" step="1" oninput="calc()"><span class="unit">台</span></div>
-    <div class="row"><label>相機排數</label><input type="number" id="p-nr" value="1" step="1" oninput="calc()"><span class="unit">排</span></div>
-    <div class="row"><label>影像重疊率</label><input type="number" id="p-ov" value="6.25" step="0.01" oninput="calc()"><span class="unit">%</span></div>
+    <div class="row" id="row-nc"><label>每排相機數量</label><input type="number" id="p-nc" value="5" step="1" oninput="calc()"><span class="unit">台</span></div>
+    <div class="row" id="row-nr"><label>相機排數</label><input type="number" id="p-nr" value="1" step="1" oninput="calc()"><span class="unit">排</span></div>
+    <div class="row" id="row-ov"><label>影像重疊率</label><input type="number" id="p-ov" value="6.25" step="0.01" oninput="calc()"><span class="unit">%</span></div>
+    <div class="row" id="row-edgecam" style="display:none"><label>相機配置</label><span class="mag-src-note" style="margin:0">左右兩邊各 1 台，共 2 台</span></div>
+    <div class="row" id="row-trot" style="display:none"><label>轉向時間</label><input type="number" id="p-trot" value="3" step="0.5" min="0" oninput="calc()" title="掃完長邊後，相機轉 90° 改掃短邊所需的時間"><span class="unit">s</span></div>
     <div class="row"><label>掃描速度</label><input type="number" id="p-vset" value="" placeholder="自動" step="10" min="0" oninput="calc()" title="留空＝自動取相機上限、平台上限、最佳速度三者最小；填了就用這個速度算 TT"><span class="unit">mm/s</span></div>
     <div id="vset-note" class="mag-src-note" style="display:none"></div>
   </div>
@@ -2314,6 +2341,7 @@ button,input,select,textarea{font-family:inherit;}   /* 原本按鈕算出來是
           <div class="rpt-kv kv2"><span class="rpt-k">光學數量</span><span class="rpt-v" id="rpt-qty">—</span><span class="rpt-s" id="rpt-arr">—</span></div>
           <div class="rpt-kv kv2"><span class="rpt-k">系統解析度</span><span class="rpt-v"><span id="rpt-res">—</span> <span class="rpt-unit">µm/px</span></span><span class="rpt-s" id="rpt-res-s"></span></div>
           <div class="rpt-kv kv2 rpt-tt-kv"><span class="rpt-k">估算 TT</span><span class="rpt-v"><span id="rpt-tt">—</span> <span class="rpt-unit">s</span></span><span class="rpt-s" id="rpt-mode">—</span></div>
+          <div class="conc-flow" id="rpt-edge-flow"></div>
           <div class="conc-warn" id="conc-scan-warn"></div>
         </div>
 
@@ -2949,6 +2977,7 @@ const LENS = [];
 let S = {lineScan:false, color:false, binning:false,
          lensType:'objective',   // 'objective' | 'telecentric' | 'cctv'
          scanAlongWidth:true, scanMode:'single',
+         cover:'full', multi:false,   // 線掃：檢測範圍 整面/巡邊、產品組成 單片/多連片
          mode:'scan'};           // 'scan' | 'static' | 'area'
 let evals    = JSON.parse(localStorage.getItem('aoi_evals')||'[]');
 let custCams = JSON.parse(localStorage.getItem('aoi_cams') ||'[]');
@@ -3907,6 +3936,19 @@ function setLensType(t,link){
 }
 function setScanDir(w){ S.scanAlongWidth=w; segSet('scan-dir-seg',w?0:1); calc(); }
 function setScanMode(m){ S.scanMode=m; segSet('scan-mode-seg',m==='single'?0:1); calc(); }
+// 線掃產品型態：檢測範圍（整面／巡邊）＋產品組成（單片／多連片）
+function scanShapeUI(){
+  const edge=S.cover==='edge', multi=S.multi, show=(id,on)=>{ const e=document.getElementById(id); if(e) e.style.display=on?'':'none'; };
+  segSet('scan-cover-seg', edge?1:0); segSet('scan-multi-seg', multi?1:0);
+  ['row-eb','row-et','row-edgecam','row-trot'].forEach(id=>show(id,edge));
+  ['row-nc','row-nr','row-ov','row-sdir'].forEach(id=>show(id,!edge));
+  ['row-pn','row-pg'].forEach(id=>show(id,multi));
+  const lw=document.getElementById('lb-sw'), lh=document.getElementById('lb-sh');
+  if(lw) lw.textContent=multi?'單片寬度':'樣品寬度';
+  if(lh) lh.textContent=multi?'單片高度':'樣品高度';
+}
+function setCover(c){ S.cover=c==='edge'?'edge':'full'; scanShapeUI(); calc(); }
+function setMulti(m){ S.multi=!!m; scanShapeUI(); calc(); }
 const S3D=[{"brand":"KEYENCE","model":"LJ-X8020","principle":"tri-line","motion":true,"wd":20,"zRange":4.4,"zRepeat":0.3,"fovX":7.5,"xRes":2.5,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8030","principle":"tri-line","motion":true,"wd":28,"zRange":13,"zRepeat":0.3,"fovX":16,"xRes":5,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8060","principle":"tri-line","motion":true,"wd":64,"zRange":14.6,"zRepeat":0.4,"fovX":16,"xRes":5,"rate":16000,"wavelength":405,"owned":true,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8070","principle":"tri-line","motion":true,"wd":50,"zRange":16,"zRepeat":0.3,"fovX":35,"xRes":12.5,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8080","principle":"tri-line","motion":true,"wd":73,"zRange":41,"zRepeat":0.5,"fovX":35,"xRes":12.5,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8100","principle":"tri-line","motion":true,"wd":107,"zRange":34,"zRepeat":0.5,"fovX":74,"xRes":25,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8200","principle":"tri-line","motion":true,"wd":245,"zRange":68,"zRepeat":1,"fovX":72,"xRes":25,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8300","principle":"tri-line","motion":true,"wd":288,"zRange":106,"zRepeat":3,"fovX":150,"xRes":50,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8400","principle":"tri-line","motion":true,"wd":380,"zRange":120,"zRepeat":5,"fovX":210,"xRes":75,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-X8900","principle":"tri-line","motion":true,"wd":980,"zRange":800,"zRepeat":10,"fovX":510,"xRes":225,"rate":16000,"wavelength":405,"owned":false,"note":"profile rate 屬控制器層級"},{"brand":"KEYENCE","model":"LJ-V7020","principle":"tri-line","motion":true,"wd":20,"zRange":5.2,"zRepeat":0.2,"zLinearity":0.1,"zLinearityUnit":"%FS","fovX":7,"xRes":10,"rate":64000,"wavelength":405,"owned":true,"note":"前一代；掛 LJ-X8002 可達 64kHz，比 LJ-X 頭(16kHz)更快。另有 K(鏡面安裝)/B(亮度)/KB 變體"},{"brand":"KEYENCE","model":"LJ-V7060","principle":"tri-line","motion":true,"wd":60,"zRange":16,"zRepeat":0.4,"zLinearity":0.1,"zLinearityUnit":"%FS","fovX":15,"xRes":20,"rate":64000,"wavelength":405,"owned":false,"note":"前一代；掛 LJ-X8002 可達 64kHz，比 LJ-X 頭(16kHz)更快。另有 K(鏡面安裝)/B(亮度)/KB 變體"},{"brand":"KEYENCE","model":"LJ-V7080","principle":"tri-line","motion":true,"wd":80,"zRange":46,"zRepeat":0.5,"zLinearity":0.1,"zLinearityUnit":"%FS","fovX":32,"xRes":50,"rate":64000,"wavelength":405,"owned":false,"note":"前一代；掛 LJ-X8002 可達 64kHz，比 LJ-X 頭(16kHz)更快。另有 K(鏡面安裝)/B(亮度)/KB 變體"},{"brand":"KEYENCE","model":"LJ-V7200","principle":"tri-line","motion":true,"wd":200,"zRange":96,"zRepeat":1,"zLinearity":0.1,"zLinearityUnit":"%FS","fovX":62,"xRes":100,"rate":64000,"wavelength":405,"owned":true,"note":"前一代；掛 LJ-X8002 可達 64kHz，比 LJ-X 頭(16kHz)更快。另有 K(鏡面安裝)/B(亮度)/KB 變體"},{"brand":"KEYENCE","model":"LJ-V7300","principle":"tri-line","motion":true,"wd":300,"zRange":290,"zRepeat":5,"zLinearity":0.1,"zLinearityUnit":"%FS","fovX":180,"xRes":300,"rate":64000,"wavelength":405,"owned":false,"note":"前一代；掛 LJ-X8002 可達 64kHz，比 LJ-X 頭(16kHz)更快。另有 K(鏡面安裝)/B(亮度)/KB 變體"},{"brand":"KEYENCE","model":"LJ-S015","principle":"tri-snap","motion":false,"wd":56.5,"zRange":8,"zRepeat":0.3,"fovX":15,"fovY":25,"xRes":5,"cycleTime":0.2,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S025","principle":"tri-snap","motion":false,"wd":68.5,"zRange":18,"zRepeat":0.4,"fovX":23,"fovY":51.2,"xRes":8,"cycleTime":0.2,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S040","principle":"tri-snap","motion":false,"wd":70,"zRange":36,"zRepeat":0.5,"fovX":35,"fovY":80,"xRes":12.5,"cycleTime":0.2,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S080","principle":"tri-snap","motion":false,"wd":160,"zRange":46,"zRepeat":1,"fovX":72,"fovY":160,"xRes":25,"cycleTime":0.2,"wavelength":405,"owned":true,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S160","principle":"tri-snap","motion":false,"wd":211,"zRange":100,"zRepeat":3,"fovX":142,"fovY":160,"xRes":50,"cycleTime":0.3,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S320","principle":"tri-snap","motion":false,"wd":470.5,"zRange":220,"zRepeat":5,"fovX":281,"fovY":320,"xRes":100,"cycleTime":0.3,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"KEYENCE","model":"LJ-S640","principle":"tri-snap","motion":false,"wd":1116,"zRange":430,"zRepeat":10,"fovX":640,"fovY":640,"xRes":200,"cycleTime":0.3,"wavelength":405,"owned":false,"note":"機內轉軸掃描達成快照；Y間距固定，GD&T 比依賴外部運動更可重複"},{"brand":"LMI","model":"Gocator 2320","principle":"tri-line","motion":true,"wd":40,"zRange":25,"zRepeat":0.4,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":26,"xRes":21,"rate":5000,"wavelength":660,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2330","principle":"tri-line","motion":true,"wd":90,"zRange":80,"zRepeat":0.8,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":85,"xRes":75,"rate":5000,"wavelength":660,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2340","principle":"tri-line","motion":true,"wd":190,"zRange":210,"zRepeat":1.2,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":194,"xRes":170,"rate":5000,"wavelength":660,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2350","principle":"tri-line","motion":true,"wd":300,"zRange":400,"zRepeat":2,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":365,"xRes":300,"rate":5000,"wavelength":660,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2410","principle":"tri-line","motion":true,"wd":19,"zRange":6,"zRepeat":0.2,"zLinearity":0.015,"zLinearityUnit":"%MR","fovX":10,"xRes":6.2,"rate":5000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2420","principle":"tri-line","motion":true,"wd":60,"zRange":25,"zRepeat":0.4,"zLinearity":0.006,"zLinearityUnit":"%MR","fovX":32,"xRes":16.5,"rate":5000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2430","principle":"tri-line","motion":true,"wd":75,"zRange":80,"zRepeat":0.8,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":85,"xRes":57,"rate":5000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2440","principle":"tri-line","motion":true,"wd":183,"zRange":210,"zRepeat":1.2,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":194,"xRes":130,"rate":5000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2450","principle":"tri-line","motion":true,"wd":270,"zRange":550,"zRepeat":2.0,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":425,"xRes":255,"rate":5000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2510","principle":"tri-line","motion":true,"wd":17,"zRange":6,"zRepeat":0.2,"zLinearity":0.015,"zLinearityUnit":"%MR","fovX":14.5,"xRes":8,"rate":20000,"wavelength":405,"specular":false,"owned":false,"note":"2500系CD量測基準為機殼最低點"},{"brand":"LMI","model":"Gocator 2512","principle":"tri-line","motion":true,"wd":17,"zRange":6,"zRepeat":0.2,"zLinearity":0.015,"zLinearityUnit":"%MR","fovX":14.5,"xRes":8,"rate":20000,"wavelength":405,"specular":true,"owned":false,"note":"規格表公布『鏡面視野』，官方指定玻璃/強鏡面用"},{"brand":"LMI","model":"Gocator 2520","principle":"tri-line","motion":true,"wd":47.5,"zRange":25,"zRepeat":0.4,"zLinearity":0.006,"zLinearityUnit":"%MR","fovX":32.5,"xRes":17,"rate":20000,"wavelength":405,"specular":false,"owned":false,"note":"2500系CD量測基準為機殼最低點"},{"brand":"LMI","model":"Gocator 2522","principle":"tri-line","motion":true,"wd":17.75,"zRange":25,"zRepeat":0.4,"zLinearity":0.006,"zLinearityUnit":"%MR","fovX":32.5,"xRes":17,"rate":20000,"wavelength":405,"specular":true,"owned":false,"note":"規格表公布『鏡面視野』，官方指定玻璃/強鏡面用"},{"brand":"LMI","model":"Gocator 2530","principle":"tri-line","motion":true,"wd":40,"zRange":80,"zRepeat":0.5,"zLinearity":0.01,"zLinearityUnit":"%MR","fovX":100,"xRes":54,"rate":20000,"wavelength":405,"specular":false,"owned":false,"note":"2500系CD量測基準為機殼最低點"},{"brand":"LMI","model":"Gocator 2540","principle":"tri-line","motion":true,"wd":152,"zRange":295,"zRepeat":1.2,"zLinearity":0.05,"zLinearityUnit":"%MR","fovX":292,"xRes":160,"rate":20000,"wavelength":405,"specular":false,"owned":false,"note":"2500系CD量測基準為機殼最低點"},{"brand":"LMI","model":"Gocator 2550","principle":"tri-line","motion":true,"wd":216,"zRange":595,"zRepeat":2.0,"zLinearity":0.06,"zLinearityUnit":"%MR","fovX":518,"xRes":270,"rate":20000,"wavelength":405,"specular":false,"owned":false,"note":"2500系CD量測基準為機殼最低點"},{"brand":"LMI","model":"Gocator 2610","principle":"tri-line","motion":true,"wd":19.4,"zRange":5,"zRepeat":0.22,"zLinearity":0.015,"zLinearityUnit":"%MR","fovX":10.8,"xRes":2.5,"rate":9000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2618","principle":"tri-line","motion":true,"wd":44.5,"zRange":12,"zRepeat":0.38,"zLinearity":0.015,"zLinearityUnit":"%MR","fovX":23,"xRes":5.4,"rate":10000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2630","principle":"tri-line","motion":true,"wd":110,"zRange":130,"zRepeat":0.3,"zLinearity":0.03,"zLinearityUnit":"%MR","fovX":135,"xRes":33,"rate":9000,"wavelength":405,"specular":false,"owned":true},{"brand":"LMI","model":"Gocator 2640","principle":"tri-line","motion":true,"wd":170,"zRange":190,"zRepeat":1.0,"zLinearity":0.04,"zLinearityUnit":"%MR","fovX":198,"xRes":46,"rate":9000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2650","principle":"tri-line","motion":true,"wd":330,"zRange":475,"zRepeat":2.7,"zLinearity":0.04,"zLinearityUnit":"%MR","fovX":430,"xRes":104,"rate":9000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2670","principle":"tri-line","motion":true,"wd":495,"zRange":1060,"zRepeat":10.0,"zLinearity":0.05,"zLinearityUnit":"%MR","fovX":817,"xRes":197,"rate":9000,"wavelength":405,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 2690","principle":"tri-line","motion":true,"wd":325,"zRange":1550,"zRepeat":12.0,"zLinearity":0.08,"zLinearityUnit":"%MR","fovX":2000,"xRes":550,"rate":10000,"wavelength":660,"specular":false,"owned":false},{"brand":"LMI","model":"Gocator 3210","principle":"sl-snap","motion":false,"wd":164,"zRange":110,"zRepeat":4.7,"accuracy":0.035,"fovX":100,"fovY":154,"xRes":90,"rate":4,"wavelength":465,"owned":false,"note":"LED投影，無雷射等級，免雷射安規互鎖"},{"brand":"LMI","model":"Gocator 3504","principle":"sl-snap","motion":false,"wd":52.5,"zRange":7,"zRepeat":0.2,"accuracy":0.006,"fovX":13,"fovY":15,"xRes":7.1,"rate":6,"wavelength":465,"owned":false,"note":"LED投影，無雷射等級，免雷射安規互鎖"},{"brand":"LMI","model":"Gocator 3506","principle":"sl-snap","motion":false,"wd":87,"zRange":25,"zRepeat":2.0,"accuracy":0.012,"fovX":30,"fovY":45,"xRes":25,"rate":6,"wavelength":465,"owned":true,"note":"LED投影，無雷射等級，免雷射安規互鎖"},{"brand":"LMI","model":"Gocator 3520","principle":"sl-snap","motion":false,"wd":203,"zRange":150,"zRepeat":4.6,"accuracy":0.09,"fovX":282,"fovY":175,"xRes":121,"rate":3,"wavelength":465,"owned":false,"note":"LED投影，無雷射等級，免雷射安規互鎖"},{"brand":"Benano","model":"C2100-050E","principle":"sl-snap","motion":false,"zRange":34,"accuracy":25,"fovX":55,"fovY":33,"xRes":50,"cycleTime":0.5,"specular":true,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"C2100-200E","principle":"sl-snap","motion":false,"zRange":140,"accuracy":100,"fovX":220,"fovY":140,"xRes":200,"cycleTime":0.5,"specular":true,"owned":true,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"C2100-300E","principle":"sl-snap","motion":false,"zRange":480,"accuracy":150,"fovX":350,"fovY":210,"xRes":300,"cycleTime":0.5,"specular":true,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"C2100-400E","principle":"sl-snap","motion":false,"zRange":640,"accuracy":200,"fovX":480,"fovY":300,"xRes":400,"cycleTime":0.5,"specular":true,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D4520-015","principle":"sl-snap","motion":false,"zRange":26,"zRes":0.5,"fovX":36,"fovY":26,"xRes":15,"cycleTime":0.17,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D4520-030","principle":"sl-snap","motion":false,"zRange":55,"zRes":1,"fovX":77,"fovY":54,"xRes":32,"cycleTime":0.17,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D4520-050","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.3,"fovX":110,"fovY":80,"xRes":50,"cycleTime":0.17,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D4520-060","principle":"sl-snap","motion":false,"zRange":106,"zRes":2.7,"fovX":151,"fovY":107,"xRes":62,"cycleTime":0.17,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D6920-040R","principle":"sl-snap","motion":false,"zRange":25,"zRes":1,"fovX":100,"fovY":170,"xRes":35,"cycleTime":0.525,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"D6920-050R","principle":"sl-snap","motion":false,"zRange":10,"zRes":2.5,"fovX":145,"fovY":250,"xRes":50,"cycleTime":0.525,"specular":false,"owned":false,"note":"C2100 標 Accuracy、D/T 標 Z Resolution — 兩者非同一量；C2100 有 Reflector Mode 鏡面模式"},{"brand":"Benano","model":"T2502-010","principle":"sl-snap","motion":false,"zRange":10,"zRes":1,"fovX":24,"fovY":20,"xRes":10,"cycleTime":0.175,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T2502-015","principle":"sl-snap","motion":false,"zRange":10,"zRes":1,"fovX":36,"fovY":30,"xRes":15,"cycleTime":0.175,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T4704-015-CX","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.15,"fovX":61,"fovY":45,"xRes":15,"cycleTime":0.29,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T4904-014A-CX","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.3,"fovX":68,"fovY":68,"xRes":13.5,"cycleTime":0.3,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T6702-003","principle":"sl-snap","motion":false,"zRange":5,"zRes":0.1,"fovX":14,"fovY":10,"xRes":3.45,"cycleTime":0.27,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T6912-010","principle":"sl-snap","motion":false,"zRange":10,"zRes":0.7,"fovX":52,"fovY":52,"xRes":10.4,"cycleTime":0.73,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T6912-017","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.12,"fovX":88,"fovY":88,"xRes":17.3,"cycleTime":0.73,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T7202-009","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.12,"fovX":82,"fovY":61,"xRes":8.8,"cycleTime":0.76,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Benano","model":"T7202-018S","principle":"sl-snap","motion":false,"zRange":10,"zRes":1.2,"fovX":120,"fovY":150,"xRes":17.8,"cycleTime":0.76,"specular":true,"owned":false,"note":"遠心光學；多投影器幾何為亮面解方，點雲支援 Intersection/Union"},{"brand":"Precitec","model":"CHRocodile C + 200µm 探頭","principle":"confocal","wd":4.8,"zRange":0.2,"zLinearity":0.15,"zLinearityUnit":"µm","zRes":0.008,"rate":4000,"maxTilt":45,"thicknessMax":0.3,"thicknessMin":0.02,"owned":true,"note":"一體式(非控制器+光纖探頭)；點量測無面視野；HS 版光點較大供深色表面但橫向解析差2倍"},{"brand":"Precitec","model":"CHRocodile C + 500µm 探頭","principle":"confocal","wd":12.7,"zRange":0.5,"zLinearity":0.17,"zLinearityUnit":"µm","zRes":0.02,"rate":4000,"maxTilt":45,"thicknessMax":0.75,"thicknessMin":0.03,"owned":true,"note":"一體式(非控制器+光纖探頭)；點量測無面視野；HS 版光點較大供深色表面但橫向解析差2倍"},{"brand":"Precitec","model":"CHRocodile C + 1mm 探頭","principle":"confocal","wd":15.5,"zRange":1,"zLinearity":0.4,"zLinearityUnit":"µm","zRes":0.04,"rate":4000,"maxTilt":28,"thicknessMax":1.5,"thicknessMin":0.045,"owned":true,"note":"一體式(非控制器+光纖探頭)；點量測無面視野；HS 版光點較大供深色表面但橫向解析差2倍"},{"brand":"Precitec","model":"CHRocodile C + 4mm 探頭","principle":"confocal","wd":37.5,"zRange":4,"zLinearity":1.6,"zLinearityUnit":"µm","zRes":0.16,"rate":4000,"maxTilt":20,"thicknessMax":6,"thicknessMin":0.14,"owned":true,"note":"一體式(非控制器+光纖探頭)；點量測無面視野；HS 版光點較大供深色表面但橫向解析差2倍"},{"brand":"Precitec","model":"CHRocodile C + 10mm 探頭","principle":"confocal","wd":71.5,"zRange":10,"zLinearity":4,"zLinearityUnit":"µm","zRes":0.4,"rate":4000,"maxTilt":14,"thicknessMax":15,"thicknessMin":0.38,"owned":true,"note":"一體式(非控制器+光纖探頭)；點量測無面視野；HS 版光點較大供深色表面但橫向解析差2倍"}];
 
 // ═══════════════════════════════════════════
@@ -3976,7 +4018,7 @@ function saveHiddenS3D(){ localStorage.setItem('aoi_hs3d', JSON.stringify([...hi
 // ═══════════════════════════════════════════
 // 幫我選型：資料庫相機×鏡頭全部試算，篩掉不合的，依使用者選的方式排名
 // ═══════════════════════════════════════════
-const _sel={type:'any', cctv:false, sort:'cost', uniq:'all', hide:new Set(), show:5, res:[]};
+const _sel={type:'any', cctv:false, sort:'cost', uniq:'all', hide:new Set(), show:5, res:[], cover:'full'};
 const SEL_SORT={cost:'成本最低', qty:'台數最少', tt:'TT 最快'};
 const SEL_UNIQ={all:'全部組合', cam:'每台相機 1 組', lens:'每顆鏡頭 1 組'};
 // 缺單價提醒：n 筆缺、共 tot 筆；按成本排名時說明缺的排在最後
@@ -3986,7 +4028,7 @@ function selNoPriceTxt(n, tot, byCost, u, tab){
     +'：到「'+tab+'」分頁補上單價</span>';
 }
 function openSel(){
-  _sel.show=5;
+  _sel.show=5; _sel.cover=S.cover||'full';   // 檢測範圍預設跟左側一致
   document.getElementById('sel-overlay').style.display='block';
   document.getElementById('sel-modal').style.display='flex';
   selRender();
@@ -4095,6 +4137,7 @@ function selRender(){
   const chip=function(on,txt,js){ return '<button type="button" class="pick-chip'+(on?' on':'')+'" onclick="'+js+'">'+txt+'</button>'; };
   const grp=function(lbl,h){ return '<span class="sel-grp"><span class="lbl">'+lbl+'</span>'+h+'</span>'; };
   let o=grp('排名', Object.keys(SEL_SORT).filter(function(k){ return !(k==='tt'&&m!=='scan'); }).map(function(k){ return chip(_sel.sort===k,SEL_SORT[k],"selOpt('sort','"+k+"')"); }).join(''));
+  if(m==='scan') o+=grp('檢測範圍', chip(_sel.cover==='full','整面',"selOpt('cover','full')")+chip(_sel.cover==='edge','巡邊',"selOpt('cover','edge')")+chip(_sel.cover==='both','兩者都比',"selOpt('cover','both')"));
   if(m==='scan') o+=grp('相機', chip(_sel.type==='any','不限',"selOpt('type','any')")+chip(_sel.type==='area','面陣',"selOpt('type','area')")+chip(_sel.type==='line','線掃',"selOpt('type','line')"));
   if(m!=='area') o+=grp('鏡頭', chip(_sel.cctv,(_sel.cctv?'✓ ':'')+'含 CCTV（近似）',"selOpt('cctv',"+(!_sel.cctv)+")"));
   o+=grp('列出', Object.keys(SEL_UNIQ).map(function(k){ return chip(_sel.uniq===k,SEL_UNIQ[k],"selOpt('uniq','"+k+"')"); }).join(''));
@@ -4113,6 +4156,21 @@ function selRun(){
   const tReq = Math.min(tRes>0?tRes:Infinity, tDef>0?tDef/DEF_PX:Infinity);   // 解析度要 ≤ 這個值
   const tTT  = m==='scan'?_selNum('rpt-target-tt'):NaN;   // 秒
   const isBi = base.scanMode==='round';
+  const covers = m!=='scan' ? ['full'] : _sel.cover==='both' ? ['full','edge'] : [_sel.cover==='edge'?'edge':'full'];
+  // 整面：依目標 TT 從 1 台起加到 40 台（不行回 null 並記原因）
+  const selScanFull=function(p){
+    let k=0, r=null, tt=0;
+    if(tTT>0){
+      for(let j=1;j<=40;j++){ const rr=calculate(Object.assign({},p,{nCams:j})); const t=isBi?rr.roundTT:rr.singleTT;
+        if(rr.passes>=1&&t>0&&t*60<=tTT){ k=j; r=rr; tt=t; break; } }
+      if(!k){ bad('TT 達不到'); return null; }
+    } else {
+      k=Math.max(1,p.nCams||1); r=calculate(Object.assign({},p,{nCams:k})); tt=isBi?r.roundTT:r.singleTT;
+      if(!(r.passes>=1&&tt>0)){ bad('無法計算'); return null; }
+    }
+    if(base.vSet>0 && r.speedOver){ bad('相機跟不上掃描速度'); return null; }
+    return {k:k, qty:k*Math.max(1,p.nRows||1), arr:k+' 列 × '+Math.max(1,p.nRows||1)+' 排', tt:tt, spd:r.speed};
+  };
   const ss = m==='static'?{objW:_selNum('st-objw')||300, objH:_selNum('st-objh')||300, overlap:isNaN(_selNum('st-ov'))?10:_selNum('st-ov')}:null;
   const asGs = m==='area' ? asGroupsDom() : null;   // 產品型態（異形／曲面）換算後的涵蓋尺寸與面板像素；多連屏＝每組相機一筆
   const as = m==='area'?{RX:_selNum('as-panel-rx'), pitch:_selNum('as-pitch'), minWD:_selNum('as-min-wd')||0,
@@ -4160,6 +4218,25 @@ function selRun(){
         if(m==='static'){
           const r=calculateStatic(p,ss); if(!(r.total>0)) return bad('無法計算');
           x.qty=r.total; x.arr=r.nX+' × '+r.nY;
+        } else if(covers.length>1 || covers[0]==='edge' || S.cover==='edge'){
+          // 檢測範圍：整面／巡邊（兩者都比＝同一組相機鏡頭各算一筆）
+          covers.forEach(function(cv){
+            const y=Object.assign({}, x, {tags:x.tags.slice(), cover:cv});
+            const pc=Object.assign({}, p, {cover:cv});
+            if(cv==='edge'){
+              const r=calculate(pc), tt=isBi?r.roundTT:r.singleTT;
+              if(!(r.edge&&r.passes>=1&&tt>0)) return bad('無法計算');
+              if(!r.edge.fovOk) return bad('巡邊視野不足');
+              if(tTT>0&&tt*60>tTT) return bad('TT 達不到');
+              if(base.vSet>0 && r.speedOver) return bad('相機跟不上掃描速度');
+              y.k=0; y.qty=2; y.arr='巡邊 2 台'; y.tt=tt; y.spd=Math.max(r.edge.p1.v||0, r.edge.p2.v||0);
+            } else {
+              const z=selScanFull(pc); if(!z) return;
+              y.k=z.k; y.qty=z.qty; y.arr=z.arr; y.tt=z.tt; y.spd=z.spd;
+            }
+            pushX(y);
+          });
+          return;
         } else {
           let k=0, r=null, tt=0;
           if(tTT>0){
@@ -4174,15 +4251,19 @@ function selRun(){
           x.k=k; x.qty=k*Math.max(1,p.nRows||1); x.arr=k+' 列 × '+Math.max(1,p.nRows||1)+' 排'; x.tt=tt; x.spd=r.speed;
         }
       }
-      const isMod=!!c.mod;   // 自研模組：整組單價記在相機名下，鏡頭不另計
-      const cp=priceGet('cam',c.n), lp=isMod?0:priceGet('lens',l.n);
-      x.noPrice=!(cp>0)||(!isMod&&!(lp>0)); x.cost=(cp+lp)*x.qty;
-      if(x.cctv&&m!=='area') x.tags.push('CCTV 倍率近似');
-      if(miss.length) x.tags.push('規格未標：'+miss.join('、'));
-      if(x.spd>1000&&!(base.vMax>0)) x.tags.push('速度 '+Math.round(x.spd)+' mm/s，待確認平台');
-      if(x.noPrice) x.tags.push(isMod?'缺模組單價':!(cp>0)&&!(lp>0)?'缺相機、鏡頭單價':!(cp>0)?'缺相機單價':'缺鏡頭單價');
-      if(isMod) x.tags.push('🛠 自研模組');
-      out.push(x);
+      pushX(x);
+      function pushX(x){
+        const isMod=!!c.mod;   // 自研模組：整組單價記在相機名下，鏡頭不另計
+        const cp=priceGet('cam',c.n), lp=isMod?0:priceGet('lens',l.n);
+        x.noPrice=!(cp>0)||(!isMod&&!(lp>0)); x.cost=(cp+lp)*x.qty;
+        if(x.cover) x.tags.unshift(x.cover==='edge'?'▭ 巡邊':'🔲 整面');
+        if(x.cctv&&m!=='area') x.tags.push('CCTV 倍率近似');
+        if(miss.length) x.tags.push('規格未標：'+miss.join('、'));
+        if(x.spd>1000&&!(base.vMax>0)) x.tags.push('速度 '+Math.round(x.spd)+' mm/s，待確認平台');
+        if(x.noPrice) x.tags.push(isMod?'缺模組單價':!(cp>0)&&!(lp>0)?'缺相機、鏡頭單價':!(cp>0)?'缺相機單價':'缺鏡頭單價');
+        if(isMod) x.tags.push('🛠 自研模組');
+        out.push(x);
+      }
     });
   });
   const sk=_sel.sort, np=function(a,b){ return (a.noPrice?1:0)-(b.noPrice?1:0); };
@@ -4229,10 +4310,11 @@ function selRun(){
 // 帶入前先記下左側所有欄位，toast 的「復原」可以整組還原
 function selSnap(){
   const f={}; document.querySelectorAll('#left input[id], #left select[id], #rpt-target-tt, #rpt-target-res, #st-target-res, #rpt-target-def, #st-target-def').forEach(function(e){ f[e.id]=e.value; });
-  return {f:f, line:S.lineScan, color:S.color, lt:S.lensType};
+  return {f:f, line:S.lineScan, color:S.color, lt:S.lensType, cover:S.cover, multi:S.multi};
 }
 function selRestore(sn){
   setCamType(sn.line); setColor(sn.color); setLensType(sn.lt);
+  if(sn.cover){ S.cover=sn.cover; S.multi=!!sn.multi; scanShapeUI(); }
   Object.keys(sn.f).forEach(function(id){ const e=document.getElementById(id); if(e) e.value=sn.f[id]; });
   updatePickLabel('cam'); updatePickLabel('lens'); updateMountWarn(); calc();
 }
@@ -4244,6 +4326,7 @@ function selApply(i){
   document.getElementById('cam-pick').value=String(x.ci); applyCamera(); updatePickLabel('cam');
   document.getElementById('lens-pick').value=String(x.li); applyLens(); updatePickLabel('lens');
   sv('as-min-wd', keepWD);
+  if(S.mode==='scan'&&x.cover&&x.cover!==S.cover){ S.cover=x.cover; scanShapeUI(); }
   if(S.mode==='scan'&&x.k) sv('p-nc', x.k);
   calc(); closeSel(); showTab('res');
   showToast('已帶入：'+x.c.n+' ＋ '+x.l.n, function(){ selRestore(snap); });
@@ -5126,6 +5209,8 @@ function P(){
     sampleW:+v('p-sw'), sampleH:+v('p-sh'),
     scanAlongWidth:S.scanAlongWidth, scanMode:S.scanMode,
     nCams:+v('p-nc'), nRows:+v('p-nr'), overlap:+v('p-ov'),
+    cover:S.cover, pieces:S.multi?Math.max(1,Math.round(+v('p-pn')||1)):1, gap:S.multi?Math.max(0,+v('p-pg')||0):0,
+    edgeB:+v('p-eb'), edgeT:+v('p-et'), tRot:+v('p-trot'),
     acc:+v('p-ac'), changeSlice:+v('p-ct'),
     backSpeed:+v('p-bs'), encPitch:+v('p-ep'), vMax:+v('p-vmax'), vSet:+v('p-vset'),
   };
@@ -5146,9 +5231,14 @@ function calculate(p){
   r.hFOV = r.vignetting ? 0 : r.optRes*hPx/1000;
   r.vFOV = r.vignetting ? 0 : r.optRes*vPx/1000;
 
-  const scanET  = p.scanAlongWidth ? p.sampleW : p.sampleH;
-  const shiftET = p.scanAlongWidth ? p.sampleH : p.sampleW;
-  r.scanEdge  = scanET / p.nRows;
+  // 多連片：N 片沿寬度排成一列，有效寬＝N×單片寬＋(N−1)×片間隔（整面時間隔一起掃）
+  const nPc=Math.max(1,Math.round(p.pieces||1)), gap=nPc>1?Math.max(0,p.gap||0):0;
+  r.nPieces=nPc; r.gap=gap;
+  r.effW=nPc*p.sampleW+(nPc-1)*gap; r.effH=p.sampleH;
+  const isEdge=p.cover==='edge';
+  const scanET  = isEdge ? r.effW : (p.scanAlongWidth ? r.effW : r.effH);
+  const shiftET = isEdge ? r.effH : (p.scanAlongWidth ? r.effH : r.effW);
+  r.scanEdge  = isEdge ? scanET : scanET / p.nRows;
   r.shiftEdge = shiftET;
   r.rowPitch       = shiftET / p.nCams;
   r.frontBackPitch = p.nRows > 1 ? r.scanEdge : 0;
@@ -5222,7 +5312,36 @@ function calculate(p){
   const passes=r.passes;
   r.singleTT = (r.accDecTime*passes + r.constTime*passes + r.returnTime*Math.max(passes-1,0) + p.changeSlice*Math.max(passes-1,0))/60;
   r.roundTT  = (r.accDecTime*passes + r.constTime*passes + p.changeSlice*Math.max(passes-1,0))/60;
+  if(isEdge) scanEdgeCalc(p, r, px, hPx, vPx);
   return r;
+}
+// 巡邊：左右各 1 台（共 2 台）。第一道沿有效寬度掃兩條長邊（N 片一道掃完）→ 相機轉 90°（T_rot）→
+// 每片各掃一道短邊（長度＝單片高），片與片之間移動 (單片寬＋間隔)。
+// 單道時間 t(L)＝2v/a＋L/v，v＝min(相機, 平台, √(L·a/2))（使用者指定速度時照用）。
+// 雙向 TT＝t(有效寬)＋T_rot＋N·t(H)＋(N−1)·t_move；單向再加每道掃完的回程 return(有效寬)＋(N−1)·return(H)。
+function scanEdgeCalc(p, r, px, hPx, vPx){
+  const N=r.nPieces, W=p.sampleW, H=r.effH, g=r.gap, a=p.acc, bs=p.backSpeed;
+  const vStage=p.vMax>0?p.vMax:Infinity, ov=(p.overlap||0)/100;
+  const caps=L=>p.lineScan ? (r.optRes>0?L/(r.optRes/1000):0) : (r.vFOV>0?Math.max(1,Math.ceil((L-r.vFOV)/(r.vFOV*(1-ov)))):0);
+  const pass=L=>{
+    const c=caps(L), vCam=p.lineScan ? r.optRes*p.fps*0.85/1000 : (p.fps>0&&c>0?L*p.fps/c:0);
+    const vOpt=a>0&&L>0?Math.sqrt(L*a/2):Infinity;
+    const v=p.vSet>0 ? p.vSet : Math.min(vCam, vStage, vOpt);
+    const acc=v>0&&a>0?2*v/a:0, cst=v>0?L/v:0;
+    return {L, caps:c, v, vCam, acc, cst, t:acc+cst, ret:(a>0&&bs>0)?bs/a+L/bs:0};
+  };
+  const p1=pass(r.effW), p2=pass(H);
+  const tMove=N>1&&a>0&&bs>0 ? bs/a+(W+g)/bs : 0;
+  const tRot=Math.max(0,p.tRot||0);
+  const need=Math.max(0,p.edgeB||0)+2*Math.max(0,p.edgeT||0);
+  const round=p1.t+tRot+N*p2.t+(N-1)*tMove;
+  const single=round+p1.ret+(N-1)*p2.ret;
+  r.edge={need, fovOk:r.hFOV>=need-1e-9, p1, p2, tMove, tRot, N, round, single};
+  r.totalOpt=2; r.passes=N+1;
+  r.rowPitch=H; r.frontBackPitch=0;          // 兩台相機間距（第一道）＝單片高
+  r.capturesPerPass=p1.caps;
+  r.framesTotal=p1.caps+N*p2.caps;
+  r.singleTT=single/60; r.roundTT=round/60;
 }
 
 // ═══════════════════════════════════════════
@@ -6064,7 +6183,7 @@ function iso3Mats(){
     halo:iso3Mat('halo',0xffffff,{basic:true,op:1,double:true,map:T.halo}),
     panel:iso3Mat('panel',0x2a2f37), lit:iso3Mat('lit',0xffffff,{basic:true,map:T.lit}),
     fpc:iso3Mat('fpc',0xc98a2b), pcb:iso3Mat('pcb',0x2f6b4a),
-    part:iso3Mat('part',0x8e98a4), pad:iso3Mat('pad',0xb9c1ca) };
+    part:iso3Mat('part',0x8e98a4), pad:iso3Mat('pad',0xb9c1ca), cut:iso3Mat('cut',0xff9500,{basic:true}) };
 }
 
 // ── 幾何小工具（z＝底面高度）；邊線只畫折角，曲面不出現格線 ──
@@ -6411,7 +6530,8 @@ function iso3Bounds(root, camPts){
 function iso3BuildScan(p, r){
   const K=iso3Mats(), root=new THREE.Group();
   // 產品方向：X＝掃描方向
-  const sW=Math.max(1,+p.sampleW||1), sH=Math.max(1,+p.sampleH||1);
+  const pcW=Math.max(1,+p.sampleW||1), sH=Math.max(1,+p.sampleH||1);
+  const nPc=Math.max(1,Math.round(r.nPieces||p.pieces||1)), pcG=nPc>1?Math.max(0,+r.gap||0):0, sW=nPc*pcW+(nPc-1)*pcG;   // 多連片：N 片沿寬度排一列
   const Lx=p.scanAlongWidth?sW:sH, Ly=p.scanAlongWidth?sH:sW;
   const nC=Math.max(1,Math.round(p.nCams||1)), nR=Math.max(1,Math.round(p.nRows||1));
   const hF=+r.hFOV||0, vF=+r.vFOV||0;
@@ -6452,11 +6572,17 @@ function iso3BuildScan(p, r){
   const sA=-(nR-1)/2*seg+Lx/2-seg, sB=sA+seg;
   const MC=iso3Machine(root, D, {gx0, gx1, beamBot, sA, sB}), top=MC.top;
 
-  // 產品：玻璃基板＋顯示區
-  iso3Box(top, Lx, Ly, glassT, K.glass, 0, 0, zt);
-  const aaIn=Math.min(Lx,Ly)*.04;
-  iso3Box(top, Lx-2*aaIn, Ly-2*aaIn, .3, K.aa, 0, 0, zTop, false);
+  // 產品：玻璃基板＋顯示區（多連片：每片一塊，片間留空）
+  const pcs=[];
+  for(let i=0;i<nPc;i++){ const o=-sW/2+i*(pcW+pcG)+pcW/2;
+    pcs.push(p.scanAlongWidth?{x:o,y:0,w:pcW,h:sH}:{x:0,y:o,w:sH,h:pcW}); }
+  pcs.forEach(q=>{ iso3Box(top, q.w, q.h, glassT, K.glass, q.x, q.y, zt);
+    const aaIn=Math.min(q.w,q.h)*.04; iso3Box(top, q.w-2*aaIn, q.h-2*aaIn, .3, K.aa, q.x, q.y, zTop, false); });
   const scanned=iso3ScanPlanes(top, K, nR, nC, zTop+.4);
+  // 掃完後「影像依片切開」：每片一圈橘框（平常隱藏）
+  const cutW=_cl(u*.006,2,8), cuts=[];
+  if(nPc>1) pcs.forEach(q=>{ [[q.x,q.y-q.h/2+cutW/2,q.w,cutW],[q.x,q.y+q.h/2-cutW/2,q.w,cutW],[q.x-q.w/2+cutW/2,q.y,cutW,q.h],[q.x+q.w/2-cutW/2,q.y,cutW,q.h]]
+    .forEach(([cx,cy,w,h])=>{ const m=iso3Plane(top, w, h, K.cut, cx, cy, zTop+.9); m.visible=false; cuts.push(m); }); });
 
   // 相機＋鏡頭＋支架＋線材＋光束
   cams.forEach(c=>{
@@ -6500,9 +6626,94 @@ function iso3BuildScan(p, r){
     scr:[{cx:0, cy:0, w:Lx, h:Ly, X:Lx, Y:Ly, pts:[[-Lx/2,-Ly/2],[Lx/2,-Ly/2],[Lx/2,Ly/2],[-Lx/2,Ly/2]], name:''}]};
   for(let k=nC-1;k>=0;k--) for(let ri=0;ri<nR;ri++)
     OV.tiles.push({x:-Lx/2+(ri+.5)*seg, y:-Ly/2+(k+.5)*pitchY, w:seg, h:pitchY, n:OV.tiles.length+1, mv:true});
-  return { root, stage:MC.stage, stageY:MC.stageY, scanned, all:B.all, camBox:B.camBox, zScan:zTop+.4, anim:true, ov:OV,
-    run:{ sA, sB, Lx, Ly, seg, passes, nC, pitchY, bandC, yStage, stepY:passes>1?(pitchY-bandC)/(passes-1):0 },
+  if(nPc>1) pcs.forEach((q,i)=>OV.frames.push({x0:q.x-q.w/2, y0:q.y-q.h/2, x1:q.x+q.w/2, y1:q.y+q.h/2, t:'第 '+(i+1)+' 片', mv:true}));
+  const M={ root, stage:MC.stage, stageY:MC.stageY, scanned, all:B.all, camBox:B.camBox, zScan:zTop+.4, anim:true, ov:OV,
+    run:{ sA, sB, Lx, Ly, seg, passes, nC, pitchY, bandC, yStage, stepY:passes>1?(pitchY-bandC)/(passes-1):0, hold:nPc>1?2.6:.9, cut:nPc>1?1.5:0 },
     info:{ isLine, lightName:LK.name, lightGiven:LK.given, stagger, crowded, lightDeg:Math.round(th*180/Math.PI) } };
+  if(nPc>1){ M.hasPhase=true;
+    M.pose=t=>{ const st=iso3PoseRun(M,t); cuts.forEach(m=>m.visible=st.cut);
+      M.phase=st.cut?'② 整張影像依片切開，'+nPc+' 片各自判定':'① '+nPc+' 片排成一列連續掃過（間隔也要走）'; }; }
+  return M;
+}
+
+// ══ 巡邊：2 台相機先沿有效寬度掃上下長邊 → 相機轉 90°、間距改成單片寬 → 每片掃左右短邊 ══
+// 世界座標：相機在 X＝0 附近不動（只轉向／平移），產品在 X、Y 兩層載台上移動
+function iso3BuildScanEdge(p, r){
+  const K=iso3Mats(), root=new THREE.Group();
+  const W=Math.max(1,+p.sampleW||1), H=Math.max(1,+p.sampleH||1);
+  const N=Math.max(1,Math.round(r.nPieces||p.pieces||1)), g=N>1?Math.max(0,+r.gap||0):0, Lx=N*W+(N-1)*g, Ly=H;
+  const hF=+r.hFOV||0, vF=+r.vFOV||0, wd=Math.max(1,+p.wd||1), u=Math.max(Lx,Ly);
+  const selCam=iso3SelCam(), isLine=selCam?!!selCam.line:!!p.lineScan;
+  const O=iso3Optic(p, hF, vF, isLine, selCam&&selCam.mount), body=O.body, lens=O.lens, lt=O.lt;
+  const D=iso3StageDims(Lx, Ly, true, H);
+  const glassT=Math.max(1.5,.006*u), zt=D.zt, zTop=zt+glassT;
+  const sw=_cl(Math.max(hF,u*.012), 1, Math.min(W,H)*.3);          // 邊帶取像寬（畫面上至少看得到）
+  const sA=-Lx/2, sB=Lx/2;
+  const xs=i=>-Lx/2+i*(W+g)+W/2;                                     // 第 i 片中心（載台座標）
+  const zLensF=zTop+wd, zCam1=zLensF+O.zSpan;
+  const MC=iso3Machine(root, D, {gx0:-W/2-body.x, gx1:W/2+body.x, beamBot:zCam1+20, sA, sB}), top=MC.top;
+
+  // 產品：N 片，片間留空
+  for(let i=0;i<N;i++){ iso3Box(top, W, H, glassT, K.glass, xs(i), 0, zt);
+    const aaIn=Math.min(W,H)*.06; iso3Box(top, W-2*aaIn, H-2*aaIn, .3, K.aa, xs(i), 0, zTop, false); }
+  const mk=()=>{ const q=iso3Plane(top, 1, 1, K.scan, 0, 0, zTop+.4); q.visible=false; return q; };
+  const longQ=[mk(),mk()], shortQ=[]; for(let i=0;i<N;i++) shortQ.push([mk(),mk()]);
+
+  // 相機（含光束、取像線、條形光）放進可轉動的 group
+  const LK=iso3LightKind('bar'), barD=22, barH=30;
+  const th=_cl(Math.max(Math.PI/6, Math.atan((lens.Rf+10)/wd)+.07), Math.PI/6, 1.36);
+  const dLight=Math.max((lens.Rf+barD*.8+12)/Math.sin(th), 50), lightZ=zTop+dLight*Math.cos(th);
+  const cams=[-1,1].map(sg=>{
+    const G=new THREE.Group(); root.add(G);
+    iso3Camera(G, K, O, {x:0, y:0, side:-1}, zLensF, zCam1+20);
+    const ra=lt==='telecentric'?hF/2:lens.Rf*.7;
+    if(isLine){ iso3Quad(G,[0,-ra,zLensF],[0,ra,zLensF],[0,hF/2,zTop+.6],[0,-hF/2,zTop+.6], K.beam);
+      iso3Box(G, Math.max(1.2,u*.003), Math.max(hF,sw), .5, K.fov, 0, 0, zTop+.6, false); }
+    else { iso3Pyr(G, K.beam, 0, 0, zLensF, O.rb, vF, hF, zTop+.6); iso3Plane(G, vF, hF, K.glow, 0, 0, zTop+.7); }
+    if(LK.k==='bar'){ const bL=Math.max(hF,sw)+40, L=new THREE.Group(); L.position.set(-dLight*Math.sin(th),0,lightZ); L.rotation.y=-th; G.add(L);
+      iso3Box(L, barD, bL, barH, K.dark, 0, 0, 0); iso3Plane(L, barD*.62, bL-8, K.led, 0, 0, -.3, true); iso3Plane(L, barD*1.5, bL, K.glow, 0, 0, -1.2, true); }
+    return {G, sg};
+  });
+  // 相機兩種姿態：A＝第一道（跨上下長邊，間距＝片高）；B＝轉 90° 後（跨左右短邊，間距＝片寬）
+  const pA=sg=>[0, sg*(H/2-sw/2)], pB=sg=>[sg*(W/2-sw/2), 0];
+  const place=a=>cams.forEach(c=>{ const A=pA(c.sg), B=pB(c.sg); c.G.position.set(A[0]+(B[0]-A[0])*a, A[1]+(B[1]-A[1])*a, 0); c.G.rotation.z=a*Math.PI/2; });
+  place(0);
+  const pts=[];
+  [-1,1].forEach(sg=>[pA(sg),pB(sg)].forEach(q=>pts.push([q[0]-body.x, q[1]-body.y, zTop],[q[0]+body.x, q[1]+body.y, zCam1+10])));
+  const B=iso3Bounds(root, pts);
+  const OV={z:zTop+1, ref:top, arrow:'', tiles:[], frames:[], multi:false,
+    scr:[{cx:0, cy:0, w:Lx, h:Ly, X:Lx, Y:Ly, pts:[[-Lx/2,-Ly/2],[Lx/2,-Ly/2],[Lx/2,Ly/2],[-Lx/2,Ly/2]], name:''}]};
+  if(N>1) for(let i=0;i<N;i++) OV.frames.push({x0:xs(i)-W/2, y0:-H/2, x1:xs(i)+W/2, y1:H/2, t:'第 '+(i+1)+' 片', mv:true});
+
+  // 時間軸（秒）：①長邊 → 轉向 → ②每片短邊（片間移動）→ 完成停留 → 回原位
+  const d1=2.6, dr=1.2, d2=1.4, dm=.6, hold=1.4, back=1.1;
+  const run=d1+dr+N*d2+(N-1)*dm, cyc=run+hold+back;
+  const ease=x=>x*x*(3-2*x), M={ root, stage:MC.stage, stageY:MC.stageY, all:B.all, camBox:B.camBox, anim:true, ov:OV, hasPhase:true,
+    info:{ isLine, lightName:LK.name, lightGiven:LK.given, lightDeg:Math.round(th*180/Math.PI) } };
+  const yS=i=>i%2?-H/2-sw:H/2+sw;                                     // 雙向：偶數片往 −Y、奇數片往 +Y
+  const strip=(q,x0,x1,y0,y1,fade)=>{ const w=Math.abs(x1-x0), h=Math.abs(y1-y0);
+    if(w<.01||h<.01||fade<.5){ q.visible=false; return; } q.visible=true; q.material=K.scan; q.scale.set(w,h,1); q.position.set((x0+x1)/2,(y0+y1)/2,zTop+.4); };
+  M.pose=t=>{
+    const tt=((t%cyc)+cyc)%cyc;
+    let sx=sA, sy=0, a=0, pL=0, done=-1, cur=-1, fc=0, fade=1, ph='';
+    if(tt<d1){ const f=tt/d1; sx=sA+(sB-sA)*f; pL=f; ph='① 兩台相機同時掃上下長邊（'+N+' 片一道掃完）'; }
+    else if(tt<d1+dr){ const f=ease((tt-d1)/dr); pL=1; a=f; sx=sB+(-xs(0)-sB)*f; sy=yS(0)*f; ph='相機轉 90°，間距改成單片寬'; }
+    else if(tt<run){ pL=1; a=1; const w=tt-d1-dr, i=Math.min(N-1,Math.floor(w/(d2+dm))), q=w-i*(d2+dm);
+      if(q<d2){ const f=q/d2; sx=-xs(i); sy=yS(i)*(1-2*f); done=i-1; cur=i; fc=f; ph='② 第 '+(i+1)+'/'+N+' 片：掃左右短邊'; }
+      else { const f=ease((q-d2)/dm); sx=-xs(i)+(xs(i)-xs(i+1))*f; sy=-yS(i)+(yS(i+1)+yS(i))*f; done=i; ph='移到第 '+(i+2)+' 片'; } }
+    else if(tt<run+hold){ pL=1; a=1; done=N-1; sx=-xs(N-1); sy=-yS(N-1); ph='✓ 四邊取像完成（'+N+' 片）'; }
+    else { const f=ease((tt-run-hold)/back); pL=1; done=N-1; a=1-f; fade=1-f; sx=-xs(N-1)+(sA+xs(N-1))*f; sy=-yS(N-1)*(1-f); ph=''; }
+    M.stage.position.x=sx; M.stageY.position.y=sy; place(a); M.phase=ph;
+    // 長邊：相機在 X≈0 看到的是載台座標 −sx，從 +Lx/2 往 −Lx/2 長出來
+    const xe=Lx/2-Lx*pL;
+    [-1,1].forEach((sg,j)=>strip(longQ[j], xe, Lx/2, sg*H/2, sg*(H/2-sw), fade*(pL>0?1:0)));
+    shortQ.forEach((Q,i)=>[-1,1].forEach((sg,j)=>{
+      const x0=xs(i)+sg*W/2, x1=xs(i)+sg*(W/2-sw);
+      if(i<=done) strip(Q[j], x0, x1, -H/2, H/2, fade);
+      else if(i===cur){ const ye=_cl(-sy, -H/2, H/2); strip(Q[j], x0, x1, i%2?H/2:-H/2, ye, fade); }
+      else Q[j].visible=false; }));
+  };
+  return M;
 }
 
 // ══ 靜態模式：產品平放（不畫載台、治具）＋相機架＋相機陣列＋光源 ══
@@ -6915,8 +7126,9 @@ function iso3Pose(t){
   if(M.run) iso3PoseRun(M,t);
 }
 function iso3PoseRun(M, t){
-  const R=M.run, passDur=_cl(10/R.passes,.45,3.6)*(R.tiles>1?1.6:1), back=passDur*.35/(R.tiles>1?1.6:1), hold=.9, run=R.passes*(passDur+back), cyc=run+hold;
+  const R=M.run, passDur=_cl(10/R.passes,.45,3.6)*(R.tiles>1?1.6:1), back=passDur*.35/(R.tiles>1?1.6:1), hold=R.hold||.9, cut=R.cut||0, run=R.passes*(passDur+back), cyc=run+hold;
   const ease=x=>x*x*(3-2*x), tt=((t%cyc)+cyc)%cyc;
+  const hf=tt>=run?_cl((tt-run-cut)/(hold-cut),0,1):0;              // 回程進度（cut 秒內停著讓人看切片）
   let k, f, ret=-1;
   if(tt>=run){ k=R.passes-1; f=1; ret=1; }
   else { k=Math.floor(tt/(passDur+back)); const w=tt-k*(passDur+back); if(w<passDur) f=w/passDur; else { f=1; ret=(w-passDur)/back; } }
@@ -6928,11 +7140,11 @@ function iso3PoseRun(M, t){
   else if(R.tiles===1) fl=f>=.2||ret>=0?1:0;
   let sx=R.sA+(R.sB-R.sA)*fs, ky=k;
   if(ret>=0 && tt<run){ sx=R.sB-(R.sB-R.sA)*ease(ret); if(!last) ky=k+ease(ret); }
-  if(tt>=run) sx=R.sB-(R.sB-R.sA)*ease(Math.min(1,(tt-run)/hold));
-  if(tt>=run && R.passes>1) ky=(R.passes-1)*(1-ease(Math.min(1,(tt-run)/hold)));
+  if(tt>=run) sx=R.sB-(R.sB-R.sA)*ease(hf);
+  if(tt>=run && R.passes>1) ky=(R.passes-1)*(1-ease(hf));
   M.stage.position.x=sx;
   M.stageY.position.y=R.yStage?(R.pitchY/2-R.bandC/2)-ky*R.stepY:0;
-  const fade=tt>=run ? 1-ease(Math.min(1,(tt-run)/hold)) : 1;
+  const fade=tt>=run ? 1-ease(hf) : 1;
   M.scanned.forEach(s=>{
     // part 0＝已完成的道（合成一塊）；part 1＝目前這道（沿 X 長出來）
     const done = tt>=run ? R.passes : k + (ret>=0?1:0);
@@ -6943,6 +7155,7 @@ function iso3PoseRun(M, t){
     if(len<=.01||w<=.01){ s.q.visible=false; return; }
     s.q.visible=true; s.q.scale.set(len,w,1); s.q.position.set(x1-len/2, y0+w/2, M.zScan+(s.part?.05:0));
   });
+  return {cut: tt>=run && tt<run+cut};
 }
 
 // ── 取景：依視角把場景（或相機特寫範圍）塞進畫面 ──
@@ -6976,7 +7189,7 @@ function iso3Render(){
   const split=ISO3.view!=='close' && H>W*1.15 && !M.camBox.isEmpty();
   // 上方留給 視角／暫停／GIF 按鍵（上方視角再多留標註文字的高度），下方留給提示字；匯出 PDF 時按鍵藏起來就不留
   const wr=cv.parentElement, ctl=wr&&wr.querySelector('.iso3-ctl'), hint=wr&&wr.querySelector('.iso3-hint');
-  const T=Math.min(H*.3, (ctl&&ctl.offsetParent?ctl.offsetTop+ctl.offsetHeight+4:0)+(ISO3.view==='top'&&M.ov?16:0)), Bm=split?0:Math.min(H*.1, hint&&hint.offsetParent?hint.offsetHeight+10:0);
+  const T=Math.min(H*.3, (ctl&&ctl.offsetParent?ctl.offsetTop+ctl.offsetHeight+4:0)+(ISO3.view==='top'&&M.ov?16:0)+(M.hasPhase?20:0)), Bm=split?0:Math.min(H*.1, hint&&hint.offsetParent?hint.offsetHeight+10:0);
   R.setScissorTest(true);
   if(!split){ R.setScissorTest(false); R.clear(); R.setScissorTest(true); R.setViewport(0,Bm,W,H-T-Bm); R.setScissor(0,Bm,W,H-T-Bm);
     iso3Fit(M.all.isEmpty()?M.camBox:(ISO3.view==='close'&&!M.camBox.isEmpty()?M.camBox:M.all), W, H-T-Bm); R.render(ISO3.scene, ISO3.cam); iso3Overlay(W, H, T, H-T-Bm); if(lab) lab.style.display='none'; return; }
@@ -6993,7 +7206,12 @@ function iso3Overlay(W, H, Y0, Hm){
   const d=Math.min(window.devicePixelRatio||1,2);
   if(ov.width!==Math.round(W*d)||ov.height!==Math.round(H*d)){ ov.width=Math.round(W*d); ov.height=Math.round(H*d); }
   const x=ov.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H);
-  const O=ISO3.meta&&ISO3.meta.ov; if(!O||ISO3.view!=='top'||!Hm) return;
+  const M=ISO3.meta, O=M&&M.ov;
+  if(M&&M.phase&&Hm){   // 動畫目前在做哪一步（巡邊／多連片），各視角都顯示
+    x.font='600 10px -apple-system,sans-serif'; const tw=x.measureText(M.phase).width, py=Y0-(ISO3.view==='top'&&O?16:0)-9;
+    x.fillStyle='rgba(255,255,255,.9)'; rrect(x, 6, py-8, tw+12, 16, 8); x.fill(); x.strokeStyle='rgba(0,122,255,.35)'; x.lineWidth=1; x.stroke();
+    x.fillStyle='#007aff'; x.textAlign='left'; x.textBaseline='middle'; x.fillText(M.phase, 12, py+.5); }
+  if(!O||ISO3.view!=='top'||!Hm) return;
   Hm+=Y0;
   let dx=0, dy=0; if(O.ref){ const v=O.ref.getWorldPosition(new THREE.Vector3()); dx=v.x; dy=v.y; }   // 掃描：產品在載台上，跟著動
   const P=(a,b,m)=>{ const v=new THREE.Vector3(a+(m?dx:0),b+(m?dy:0),O.z).project(ISO3.cam); return [(v.x+1)/2*W, Y0+(1-v.y)/2*(Hm-Y0)]; };
@@ -7007,7 +7225,7 @@ function iso3Overlay(W, H, Y0, Hm){
     const lb=t.lab!=null?t.lab:'C'+t.n; if(lb && !O.multi && b.w>=26 && b.h>=18) pill(lb, b.x+4, b.y+9, 'left', 'rgba(0,0,0,.6)'); });
   // 總覆蓋外框＋標籤（疊到前一個就改放外框下緣）
   const used=[];
-  O.frames.forEach(f=>{ const b=box(f.x0, f.y0, f.x1, f.y1), col=O.multi?asmColor(f.k,40):'#007aff';
+  O.frames.forEach(f=>{ const b=box(f.x0, f.y0, f.x1, f.y1, f.mv), col=O.multi?asmColor(f.k,40):'#007aff';
     x.strokeStyle=col; x.lineWidth=1.4; x.strokeRect(b.x, b.y, b.w, b.h);
     x.font='700 9px -apple-system,sans-serif'; const tw=x.measureText(f.t).width, lx=Math.max(4, Math.min(b.x, W-tw-6));
     let ly=Math.max(9, b.y-8);
@@ -7170,16 +7388,19 @@ const _dcWarn='color:var(--danger)';
 // ── 掃描 ──
 function iso3DrawScan(p, r){
   const LK=iso3LightKind('bar'), ce=document.getElementById('cam-pick');
-  const sig=JSON.stringify([p.sampleW,p.sampleH,p.scanAlongWidth,p.nCams,p.nRows,p.overlap,p.wd,p.lensType,p.fl,p.rW,p.rH,p.pixelSize,p.lineScan,+r.hFOV||0,+r.vFOV||0,r.passes,LK.k,ce&&ce.value]);
-  iso3Draw('scan', 'dg-caption', sig, ()=>iso3BuildScan(p, r), ()=>iso3Caption(p, r));
+  const sig=JSON.stringify([p.sampleW,p.sampleH,p.scanAlongWidth,p.nCams,p.nRows,p.overlap,p.wd,p.lensType,p.fl,p.rW,p.rH,p.pixelSize,p.lineScan,+r.hFOV||0,+r.vFOV||0,r.passes,LK.k,ce&&ce.value,p.cover,p.pieces,p.gap,p.edgeB,p.edgeT]);
+  iso3Draw('scan', 'dg-caption', sig, ()=>p.cover==='edge'?iso3BuildScanEdge(p, r):iso3BuildScan(p, r), ()=>iso3Caption(p, r));
 }
 function iso3Caption(p, r){
   const cap=document.getElementById('dg-caption'); if(!cap) return;
   const nC=Math.max(1,p.nCams), nR=Math.max(1,p.nRows), fh=+r.hFOV||0, fv=+r.vFOV||0, LK=iso3LightKind('bar');
   const I=(ISO3.kind==='scan'&&ISO3.meta&&ISO3.meta.info)||{};
-  let h=`<span class="dc-l">${nC*nR}台 (${nC}列×${nR}排)</span>`;
-  h+=_dc(`樣品 ${p.sampleW} × ${p.sampleH} mm`);
-  if(fh>0&&I.isLine) h+=_dc(`取像線寬 ${fh.toFixed(1)} mm`,'dc-l','color:var(--accent)');
+  const N=Math.max(1,p.pieces||1), edge=p.cover==='edge';
+  let h=edge?'<span class="dc-l">巡邊 2 台（相機轉 90°）</span>':`<span class="dc-l">${nC*nR}台 (${nC}列×${nR}排)</span>`;
+  h+=_dc(N>1?`${N} 片 × ${p.sampleW} × ${p.sampleH} mm，間隔 ${fmtN(+r.gap||0)} mm`:`樣品 ${p.sampleW} × ${p.sampleH} mm`);
+  if(edge){ h+=_dc('邊帶 '+fmtN(p.edgeB||0)+' mm ± '+fmtN(p.edgeT||0)+' mm');
+    if(fh>0){ const ok=r.edge?r.edge.fovOk:true; h+=_dc('取像寬 '+fh.toFixed(1)+' mm'+(ok?'':'（不足 '+fmtN((p.edgeB||0)+2*(p.edgeT||0))+' mm）'),'dc-l',ok?'color:var(--accent)':_dcWarn); } }
+  else if(fh>0&&I.isLine) h+=_dc(`取像線寬 ${fh.toFixed(1)} mm`,'dc-l','color:var(--accent)');
   else if(fh>0&&fv>0) h+=_dc(`FOV ${fh.toFixed(1)} × ${fv.toFixed(1)} mm`,'dc-l','color:var(--accent)');
   h+=_dc(`WD ${+p.wd} mm`);
   if(LK.given) h+=_dc(`光源 ${esc(LK.name)}${LK.k==='bar'&&I.lightDeg?' 偏 '+I.lightDeg+'°':''}`);
@@ -7267,6 +7488,7 @@ function iso3DrawT3(){
 }
 
 function drawDiagram(canvasId='dg'){
+  const pShape=P(), isShape=pShape.cover==='edge'||pShape.pieces>1;   // 巡邊／多連片：立體圖有動畫；2D（報告、無 WebGL）畫俯視配置
   if(canvasId==='dg' && dgView==='iso' && !ISO3.failed){
     if(!iso3Active('scan')) return;
     iso3Host('dg',true);
@@ -7289,6 +7511,7 @@ function drawDiagram(canvasId='dg'){
   const sub=dark?'#98989d':'#6e6e73';
 
   if(dgView==='side'){ drawOpticalSideInner(ctx, W, H, p, (typeof lastR!=='undefined'&&lastR)?lastR:{}, dark); return; }
+  if(isShape){ drawScanShape2D(ctx, W, H, p, (typeof lastR!=='undefined'&&lastR)?lastR:{}, canvasId); return; }
 
   const nC=Math.max(1,p.nCams), nR=Math.max(1,p.nRows);
   const sw=p.sampleW, sh=p.sampleH;
@@ -7400,6 +7623,77 @@ function drawDiagram(canvasId='dg'){
   }
 }
 
+// ── 線掃產品型態俯視圖：多連片（N 片＋間隔）／巡邊（四周邊帶、2 台相機、第一道長邊＋N 道短邊）──
+function drawScanShape2D(ctx, W, H, p, r, canvasId){
+  const accent='#007aff', ink='#1d1d1f', sub='#6e6e73';
+  const N=Math.max(1,p.pieces||1), g=N>1?Math.max(0,p.gap||0):0, pw=Math.max(1,+p.sampleW||1), ph=Math.max(1,+p.sampleH||1);
+  const effW=N*pw+(N-1)*g, edge=p.cover==='edge';
+  const b=Math.max(0,p.edgeB||0), t=Math.max(0,p.edgeT||0);
+  const padL=edge?34:28, padR=edge?34:10, padT=22, padB=edge?36:8;
+  const dW=W-padL-padR, dH=H-padT-padB, sc=Math.min(dW/effW, dH/ph);
+  const rW=effW*sc, rH=ph*sc, ox=padL+(dW-rW)/2, oy=padT+Math.min((dH-rH)/2, 24);   // 扁長樣品在高畫布裡靠上，不要沉到底
+  const px=i=>ox+i*(pw+g)*sc;
+  ctx.font='9px -apple-system,sans-serif';
+  // 各片底色＋邊框
+  for(let i=0;i<N;i++){
+    ctx.fillStyle='rgba(0,0,0,.035)'; rrect(ctx,px(i),oy,pw*sc,rH,3); ctx.fill();
+  }
+  if(edge){
+    // 邊帶（b）＋放置公差（±t，淡色外擴）
+    const bb=Math.max(2,b*sc), tt=t*sc;
+    for(let i=0;i<N;i++){
+      const x=px(i), w=pw*sc;
+      ctx.fillStyle='rgba(0,122,255,.10)';
+      ctx.fillRect(x-tt, oy-tt, w+2*tt, bb+2*tt); ctx.fillRect(x-tt, oy+rH-bb-tt, w+2*tt, bb+2*tt);
+      ctx.fillRect(x-tt, oy-tt, bb+2*tt, rH+2*tt); ctx.fillRect(x+w-bb-tt, oy-tt, bb+2*tt, rH+2*tt);
+      ctx.fillStyle='rgba(0,122,255,.38)';
+      ctx.fillRect(x, oy, w, bb); ctx.fillRect(x, oy+rH-bb, w, bb);
+      ctx.fillRect(x, oy, bb, rH); ctx.fillRect(x+w-bb, oy, bb, rH);
+    }
+  } else {
+    // 整面多連片：掃描區（含片間空跑）用淡藍標示
+    ctx.fillStyle='rgba(0,122,255,.16)';
+    for(let i=0;i<N;i++) ctx.fillRect(px(i), oy, pw*sc, rH);
+  }
+  ctx.strokeStyle='rgba(0,0,0,.30)'; ctx.lineWidth=1;
+  for(let i=0;i<N;i++){ rrect(ctx,px(i),oy,pw*sc,rH,3); ctx.stroke(); }
+  // 片號＋間隔
+  ctx.fillStyle=sub; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(N>1) for(let i=0;i<N;i++) ctx.fillText('第 '+(i+1)+' 片', px(i)+pw*sc/2, oy+rH/2);
+  if(N>1&&g>0&&g*sc>14){ ctx.textBaseline='top'; ctx.fillText(g+'', px(0)+pw*sc+g*sc/2, oy+rH+2); }
+  const arrow=(x1,y1,x2,y2)=>{ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const a=Math.atan2(y2-y1,x2-x1); ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-5*Math.cos(a-.45),y2-5*Math.sin(a-.45)); ctx.lineTo(x2-5*Math.cos(a+.45),y2-5*Math.sin(a+.45)); ctx.closePath(); ctx.fill(); };
+  ctx.strokeStyle=accent; ctx.fillStyle=accent; ctx.lineWidth=1.3;
+  if(edge){
+    // 2 台相機：第一道在上下長邊起點；轉向後掃各片左右短邊
+    const cam=(x,y,lbl)=>{ ctx.fillStyle=ink; rrect(ctx,x-6,y-5,12,10,2); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 8px -apple-system,sans-serif'; ctx.fillText(lbl,x,y+.5); ctx.font='9px -apple-system,sans-serif'; };
+    cam(ox-14, oy+3, '1'); cam(ox-14, oy+rH-3, '2');
+    ctx.strokeStyle=accent; ctx.fillStyle=accent;
+    arrow(ox+4, oy-9, ox+rW-4, oy-9);
+    ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText('① 第一道：兩台同時掃上下長邊 '+fmtN(effW)+' mm', ox+rW/2, oy-11);
+    ctx.setLineDash([3,3]);
+    for(let i=0;i<N;i++){ const xm=px(i)+pw*sc/2; arrow(xm, oy+rH+4, xm, oy+rH+15); }
+    ctx.setLineDash([]);
+    ctx.textBaseline='top'; ctx.textAlign='center';
+    ctx.fillText('② 相機轉 90° → 每片掃左右短邊（'+N+' 道）', ox+rW/2, oy+rH+20);
+  } else {
+    arrow(ox+4, oy-9, ox+rW-4, oy-9);
+    ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText('掃描方向（'+N+' 片連續掃過，間隔也要走）', ox+rW/2, oy-11);
+  }
+  // 圖說
+  const cap=document.getElementById(canvasId==='dg'?'dg-caption':'rpt-dg-cap');
+  if(cap){
+    const fh=+r.hFOV||0;
+    let h=edge?'<span class="dc-l">巡邊 2 台</span>':'<span class="dc-l">'+Math.max(1,p.nCams)*Math.max(1,p.nRows)+'台 ('+Math.max(1,p.nCams)+'列×'+Math.max(1,p.nRows)+'排)</span>';
+    h+=_dc(N>1?N+' 片 × '+fmtN(pw)+' × '+fmtN(ph)+' mm，間隔 '+fmtN(g)+' mm':'樣品 '+fmtN(pw)+' × '+fmtN(ph)+' mm');
+    if(edge){
+      h+=_dc('邊帶 '+fmtN(b)+' mm ± '+fmtN(t)+' mm');
+      if(fh>0){ const ok=r.edge?r.edge.fovOk:true; h+=_dc('相機視野 '+fh.toFixed(1)+' mm'+(ok?'':'（不足 '+fmtN(b+2*t)+' mm）'),'dc-l',ok?'color:var(--accent)':_dcWarn); }
+    } else if(fh>0) h+=_dc('取像寬 '+fh.toFixed(1)+' mm','dc-l','color:var(--accent)');
+    cap.innerHTML=h;
+  }
+}
+
 // ═══════════════════════════════════════════
 // MAIN CALC + UI UPDATE
 // ═══════════════════════════════════════════
@@ -7468,9 +7762,15 @@ function calc(){
   set('rpt-cam',  rptCamName(ci2));
   set('rpt-lens', rptLensName(li2));
   rptLightSet('rpt-light');
-  set('rpt-sample', `${p.sampleW} × ${p.sampleH} mm`);
+  const isEdge = p.cover==='edge', E=r.edge;
+  set('rpt-sample', (r.nPieces>1 ? `${r.nPieces} 片 × (${p.sampleW} × ${p.sampleH}) mm，間隔 ${r.gap} mm（合計 ${fmt(r.effW,0)} × ${fmt(r.effH,0)} mm）` : `${p.sampleW} × ${p.sampleH} mm`)
+      + (isEdge ? ` · 巡邊 ${p.edgeB} mm ±${p.edgeT}` : ''));
   set('rpt-qty',  `${r.totalOpt} 台`);
-  set('rpt-arr',  `${p.nCams} 列 × ${p.nRows} 排`);
+  set('rpt-arr',  isEdge ? '巡邊：兩邊各 1 台' : `${p.nCams} 列 × ${p.nRows} 排`);
+  const fl=document.getElementById('rpt-edge-flow');
+  if(fl) fl.innerHTML = isEdge&&E ? '第一道掃長邊 <b>'+fmt(E.p1.t,1)+' s</b>'+(isBi?'':'＋回程 '+fmt(E.p1.ret,1)+' s')
+      +' → 相機轉向 <b>'+fmt(E.tRot,1)+' s</b> → '+E.N+' 道掃短邊 <b>'+E.N+' × '+fmt(E.p2.t,1)+' s</b>'
+      +(E.N>1?'＋換片 '+(E.N-1)+' × '+fmt(E.tMove,1)+' s':'')+(!isBi&&E.N>1?'＋回程 '+(E.N-1)+' × '+fmt(E.p2.ret,1)+' s':'') : '';
   set('rpt-tt',   fmt(ttVal*60, 1));
   const ttEl = document.getElementById('rpt-tt');
   const targetTT = parseFloat(document.getElementById('rpt-target-tt').value);   // 秒
@@ -7492,6 +7792,7 @@ function calc(){
   // 需要注意：全部集中到結論卡
   const W=[];
   if(r.vignetting) W.push(vigWarn(p, r));
+  if(isEdge && E && !E.fovOk) W.push({s:'bad', t:'巡邊視野不足：相機視野 '+fmt(r.hFOV,1)+' mm ＜ 邊帶 '+p.edgeB+'＋2×公差 '+p.edgeT+'＝'+fmt(E.need,1)+' mm'});
   mountWarnItem(W);
   if(ttOver) W.push({s:'bad', t:'TT '+fmt(ttVal*60,1)+' s 超過目標 '+targetTT+' s'});
   resWarnItem(W, targetRes, r.optRes, targetDef);
@@ -8134,6 +8435,13 @@ const EV_KB_LOCK='已提交到知識庫：改了客戶、廠區或產線，存�
 // 標籤、說明、比較方案也不放卡片上，搜尋一樣找得到
 // 10/27 Johnny：卡片多放產品型態與外形（只有畫檢有；矩形也標，一眼分得出來）；細節（曲率、防窺屏角度）放滑過提示
 function evShapeTag(e){
+  // 12/09 Johnny：線掃也標檢測範圍（巡邊）與多連片；整面單片不標
+  if(e.mode==='scan'&&e.p){
+    const q=e.p, a=[];
+    if(q.cover==='edge') a.push('巡邊');
+    if(q.pieces>1) a.push(q.pieces+' 連片');
+    return a.length ? '<span class="ec-pur ec-shape" title="線掃產品型態：'+esc(a.join('、'))+'">'+esc(a.join(' · '))+'</span>' : '';
+  }
   const p=e.mode==='area'&&e.p; if(!p) return '';
   const sh=AS_SHAPES[p.shape] ? p.shape : 'rect', T=asIsFree(sh)&&AS_TPL[p.tpl];
   const t=sh==='multi' ? '多連屏 '+((p.multi&&p.multi.screens||[]).length||'')+'in1' : AS_SHAPES[sh]+(T?'：'+T.n:'');
@@ -8236,6 +8544,11 @@ function loadEval(i, ext){
   sv('p-na',p.na); sv('p-fn',p.fn); sv('p-fl',p.fl); sv('p-wl',p.wl);
   sv('p-sw',p.sampleW); sv('p-sh',p.sampleH);
   sv('p-nc',p.nCams); sv('p-nr',p.nRows); sv('p-ov',p.overlap);
+  // 線掃產品型態（12/09 新增；舊紀錄沒有＝整面、單片，其餘欄位維持預設）
+  S.cover=p.cover==='edge'?'edge':'full'; S.multi=(p.pieces||1)>1;
+  if(p.pieces>1){ sv('p-pn',p.pieces); sv('p-pg',p.gap!=null?p.gap:20); }
+  if(p.edgeB!=null) sv('p-eb',p.edgeB); if(p.edgeT!=null) sv('p-et',p.edgeT); if(p.tRot!=null) sv('p-trot',p.tRot);
+  scanShapeUI();
   sv('p-ac',p.acc); sv('p-ct',p.changeSlice); sv('p-bs',p.backSpeed); sv('p-ep',p.encPitch); sv('p-vmax',p.vMax>0?p.vMax:''); sv('p-vset',p.vSet>0?p.vSet:'');
   if(e.ss){ sv('st-objw',e.ss.objW); sv('st-objh',e.ss.objH); sv('st-ov',e.ss.overlap); }
   setProjName(e.mode||'scan', e.name||'新評估');
@@ -8696,7 +9009,7 @@ function sysRender(mode, ctx){
 function sysCtx2D(mode, p, r, extra){
   const hPx=p.binning?p.rW/2:p.rW, vPx=p.binning?p.rH/2:p.rH;
   const base={w:hPx, h:p.lineScan&&mode==='scan'?1:vPx, rate:mode==='scan'&&r.rate>0?r.rate:p.fps, ch:p.color?3:1, bit:p.bit||8, line:p.lineScan&&mode==='scan'};
-  if(mode==='scan') return Object.assign(base,{n:r.totalOpt, frames:(r.capturesPerPass||0)*(r.passes||0), buf:r.capturesPerPass||0, takt:(r.singleTT||0)*60});
+  if(mode==='scan') return Object.assign(base,{n:r.totalOpt, frames:r.framesTotal!=null?r.framesTotal:(r.capturesPerPass||0)*(r.passes||0), buf:r.capturesPerPass||0, takt:(r.singleTT||0)*60});
   return Object.assign(base,{n:extra.n, frames:SYS[mode].shots, takt:SYS[mode].takt});
 }
 
