@@ -8184,9 +8184,9 @@ function lineList(){
 }
 function lineDlFill(){ const dl=document.getElementById('line-dl'); if(dl) dl.innerHTML=lineList().map(function(t){ return '<option value="'+esc(t)+'">'; }).join(''); }
 // 分組方式：廠區 → 客戶／廠區 → 產線；歷史紀錄跟知識庫族譜共用同一個設定
-// 沒選過（''）＝有填產線就依產線（10/27 Johnny）；自己選過就照選的
+// 沒選過（''）＝依客戶（12/14 Johnny：同客戶併在一起；10/27 原本是有填產線就依產線）；自己選過就照選的
 let _grpBy=(function(){ try{ const v=localStorage.getItem('aoi_grp_by'); return v==='line'||v==='cust' ? v : ''; }catch(e){ return ''; } })();
-function grpLine(has){ return !!has && _grpBy!=='cust'; }
+function grpLine(has){ return !!has && _grpBy==='line'; }
 function grpBySet(v){
   _grpBy=v==='line'?'line':'cust'; try{ localStorage.setItem('aoi_grp_by', _grpBy); }catch(e){}
   document.querySelectorAll('.grp-by').forEach(function(x){ x.value=_grpBy; });
